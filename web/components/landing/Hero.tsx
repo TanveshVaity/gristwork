@@ -16,7 +16,7 @@ export default function Hero() {
       </p>
       <div className="mt-8 flex items-center gap-7">
         <a
-          href="#"
+          href="/signup"
           className="rounded-lg bg-lime px-5 py-3.5 text-[15px] font-medium text-[#17201c]"
         >
           Create a free account

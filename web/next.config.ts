@@ -1,6 +1,13 @@
 import type { NextConfig } from "next";
 
+const api = process.env.API_URL ?? "http://localhost:8000";
+
 const nextConfig: NextConfig = {
+  // Same-origin proxy to Laravel, so session cookies work without CORS.
+  rewrites: async () => [
+    { source: "/api/:path*", destination: `${api}/api/:path*` },
+    { source: "/sanctum/csrf-cookie", destination: `${api}/sanctum/csrf-cookie` },
+  ],
   experimental: {
     agentFeedback: true,
   },

@@ -7,12 +7,10 @@ const ease =
 
 export default function Header() {
   const [scrolled, setScrolled] = useState(false);
-  const [dark, setDark] = useState(false);
   const [open, setOpen] = useState(false);
   const fills = useRef<(HTMLElement | null)[]>([]);
 
   useEffect(() => {
-    setDark(document.documentElement.classList.contains("dark"));
     let raf = 0;
     const update = () => {
       raf = 0;
@@ -49,7 +47,6 @@ export default function Header() {
     const next = !document.documentElement.classList.contains("dark");
     document.documentElement.classList.toggle("dark", next);
     localStorage.theme = next ? "dark" : "light";
-    setDark(next);
   };
 
   const link = "text-sm hover:opacity-70";
@@ -86,15 +83,16 @@ export default function Header() {
           <a href="#how" className={`${link} hidden sm:block`}>
             How it works
           </a>
-          <a href="#" className={`${link} hidden sm:block`}>
+          <a href="/login" className={`${link} hidden sm:block`}>
             Log in
           </a>
           <button
             type="button"
             onClick={toggleTheme}
-            aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
             className="grid size-11 cursor-pointer place-items-center rounded-lg hover:bg-fg/10"
           >
+            <span className="sr-only dark:hidden">Switch to dark mode</span>
+            <span className="sr-only hidden dark:inline">Switch to light mode</span>
             <svg
               width="22"
               height="22"
@@ -118,7 +116,7 @@ export default function Header() {
             </svg>
           </button>
           <a
-            href="#"
+            href="/signup"
             className={`flex items-center rounded-lg bg-btn-bg px-4 text-sm font-semibold text-btn-fg transition-[height] duration-150 motion-reduce:transition-none ${
               scrolled ? "h-10" : "h-11"
             }`}
@@ -145,7 +143,7 @@ export default function Header() {
         >
           {[
             ["How it works", "#how"],
-            ["Log in", "#"],
+            ["Log in", "/login"],
           ].map(([t, h]) => (
             <a
               key={t}
