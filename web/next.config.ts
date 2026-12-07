@@ -7,6 +7,7 @@ const nextConfig: NextConfig = {
   rewrites: async () => [
     { source: "/api/:path*", destination: `${api}/api/:path*` },
     { source: "/sanctum/csrf-cookie", destination: `${api}/sanctum/csrf-cookie` },
+    { source: "/auth/google/:path*", destination: `${api}/auth/google/:path*` },
   ],
   experimental: {
     agentFeedback: true,

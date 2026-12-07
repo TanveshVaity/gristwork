@@ -1,7 +1,7 @@
 "use client";
-import { useState, type FormEvent, type ReactNode } from "react";
+import { Suspense, useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Eye, EyeOff } from "lucide-react";
 import { postAuth } from "@/lib/auth";
 
@@ -134,14 +134,28 @@ function Submit({ pending, children }: { pending: boolean; children: ReactNode }
   );
 }
 
+/** Shown when Google sign-in sends the browser back with ?error=google. */
+function GoogleError() {
+  if (useSearchParams().get("error") !== "google") return null;
+  return (
+    <p role="alert" className="mb-3 text-sm text-red-600 dark:text-red-400">
+      Google sign-in failed. Try again or use your password.
+    </p>
+  );
+}
+
 export function GoogleButton() {
   return (
     <>
       <div className="my-3 flex items-center gap-3 text-xs text-muted">
         <span className="h-px flex-1 bg-border" />or<span className="h-px flex-1 bg-border" />
       </div>
-      <button
-        type="button"
+      <Suspense>
+        <GoogleError />
+      </Suspense>
+      {/* A plain link: OAuth needs a full page navigation. */}
+      <a
+        href="/auth/google/redirect"
         className="flex h-10 w-full cursor-pointer items-center justify-center gap-3 rounded-lg border border-border text-sm font-semibold hover:bg-fg/5"
       >
         <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
@@ -151,7 +165,7 @@ export function GoogleButton() {
           <path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.9 2.3-8.4 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z" />
         </svg>
         Continue with Google
-      </button>
+      </a>
     </>
   );
 }

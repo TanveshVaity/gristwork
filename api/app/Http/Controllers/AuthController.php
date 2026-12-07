@@ -5,12 +5,15 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use Closure;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Laravel\Socialite\Facades\Socialite;
+use Laravel\Socialite\Two\User as SocialiteUser;
 use Throwable;
 
 class AuthController extends Controller
@@ -65,6 +68,85 @@ class AuthController extends Controller
         return response()->noContent();
     }
 
+    public function redirectToGoogle(): RedirectResponse
+    {
+        if (blank(config('services.google.client_id'))) {
+            return $this->toFrontend('/login?error=google');
+        }
+
+        return Socialite::driver('google')->redirect();
+    }
+
+    public function handleGoogleCallback(Request $request): RedirectResponse
+    {
+        try {
+            $googleUser = Socialite::driver('google')->user();
+        } catch (Throwable $e) {
+            // Covers a declined consent screen as well as a bad state or token.
+            report($e);
+
+            return $this->toFrontend('/login?error=google');
+        }
+
+        try {
+            $user = DB::transaction(fn () => $this->userForGoogle($googleUser));
+        } catch (ValidationException) {
+            // Another signup took the same email a moment ago.
+            $user = null;
+        }
+
+        if (! $user) {
+            return $this->toFrontend('/login?error=google');
+        }
+
+        Auth::guard('web')->login($user);
+        $request->session()->regenerate();
+
+        return $this->toFrontend('/me');
+    }
+
+    private function toFrontend(string $path): RedirectResponse
+    {
+        return redirect()->away(config('app.frontend_url').$path);
+    }
+
+    /**
+     * Find, link or create the account for a Google identity. Returns null when the
+     * identity is new and Google has not verified its email.
+     */
+    private function userForGoogle(SocialiteUser $googleUser): ?User
+    {
+        $identity = ['provider' => 'google', 'provider_user_id' => $googleUser->getId()];
+
+        if ($userId = DB::table('social_accounts')->where($identity)->value('user_id')) {
+            return User::find($userId);
+        }
+
+        if (($googleUser->getRaw()['email_verified'] ?? false) !== true) {
+            return null;
+        }
+
+        $email = Str::lower($googleUser->getEmail());
+        $user = User::where('email', $email)->first()
+            ?? $this->createUser(['name' => Str::limit($googleUser->getName() ?: 'user', 255, ''), 'email' => $email]);
+
+        if (! $user->email_verified_at) {
+            // Nobody proved they own this address before now, so any password or
+            // session on the account may belong to someone else. Revoke both.
+            $user->forceFill(['email_verified_at' => now(), 'password' => null, 'remember_token' => null])->save();
+            // ponytail: only revokes sessions while SESSION_DRIVER=database.
+            DB::table('sessions')->where('user_id', $user->id)->delete();
+        }
+
+        DB::table('social_accounts')->insert($identity + [
+            'user_id' => $user->id,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        return $user;
+    }
+
     /**
      * Emails are unique on lower(email), so they are stored and looked up lowercased.
      */
@@ -79,7 +161,7 @@ class AuthController extends Controller
      * The unique indexes settle simultaneous signups: a lost username race retries
      * with a new one, a lost email race is reported like any taken email.
      *
-     * @param  array{name: string, email: string, password: string}  $data
+     * @param  array{name: string, email: string, password?: string}  $data
      */
     private function createUser(array $data): User
     {

@@ -7,7 +7,7 @@ return [
      * Lowercase only. A reserved name gets a numeric suffix at signup.
      */
     'reserved' => [
-        'about', 'admin', 'api', 'dashboard', 'forgot-password', 'help', 'login', 'logout', 'me',
+        'about', 'admin', 'api', 'auth', 'dashboard', 'forgot-password', 'help', 'login', 'logout', 'me',
         'privacy', 'register', 'root', 'sanctum', 'settings', 'signup', 'support', 'terms',
         'user', 'users', 'www',
     ],
