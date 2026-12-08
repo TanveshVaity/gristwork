@@ -107,7 +107,7 @@ export function AuthForm({ path, submit, children }: { path: "login" | "register
     if (!message) {
       // Next keeps this page alive after navigating away, so clear the typed password.
       form.reset();
-      router.replace("/me");
+      router.replace("/home");
     }
   }
 

@@ -22,7 +22,7 @@ function fakeGoogle(array $attributes = []): void
 test('a new Google user gets a verified account without a password and is signed in', function () {
     fakeGoogle();
 
-    $this->get('/auth/google/callback')->assertRedirect('http://localhost:3000/me');
+    $this->get('/auth/google/callback')->assertRedirect('http://localhost:3000/home');
 
     $user = User::sole();
 
@@ -39,7 +39,7 @@ test('a linked Google account signs in the same user even after its email change
     DB::table('social_accounts')->insert(['user_id' => $user->id, 'provider' => 'google', 'provider_user_id' => 'google-1']);
     fakeGoogle(['email' => 'new-address@example.com']);
 
-    $this->get('/auth/google/callback')->assertRedirect('http://localhost:3000/me');
+    $this->get('/auth/google/callback')->assertRedirect('http://localhost:3000/home');
 
     $this->assertAuthenticatedAs($user);
     $this->assertDatabaseCount('users', 1);
@@ -50,7 +50,7 @@ test('linking an unverified account revokes its password and sessions', function
     DB::table('sessions')->insert(['id' => 'someone-else', 'user_id' => $user->id, 'payload' => '', 'last_activity' => time()]);
     fakeGoogle();
 
-    $this->get('/auth/google/callback')->assertRedirect('http://localhost:3000/me');
+    $this->get('/auth/google/callback')->assertRedirect('http://localhost:3000/home');
 
     $this->assertAuthenticatedAs($user);
     $this->assertDatabaseCount('users', 1);
@@ -62,7 +62,7 @@ test('linking a verified account keeps its password', function () {
     $user = User::factory()->create(['email' => 'ada@example.com']);
     fakeGoogle();
 
-    $this->get('/auth/google/callback')->assertRedirect('http://localhost:3000/me');
+    $this->get('/auth/google/callback')->assertRedirect('http://localhost:3000/home');
 
     expect($user->fresh()->password)->not->toBeNull();
 });

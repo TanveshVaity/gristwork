@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { Menu, X } from "lucide-react";
+import ThemeToggle from "@/components/layout/ThemeToggle";
 
 const ease =
   "transition-[height,opacity,background-color] duration-150 motion-reduce:transition-none";
@@ -43,12 +44,6 @@ export default function Header() {
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
-  const toggleTheme = () => {
-    const next = !document.documentElement.classList.contains("dark");
-    document.documentElement.classList.toggle("dark", next);
-    localStorage.theme = next ? "dark" : "light";
-  };
-
   const link = "text-sm hover:opacity-70";
 
   return (
@@ -86,35 +81,7 @@ export default function Header() {
           <a href="/login" className={`${link} hidden sm:block`}>
             Log in
           </a>
-          <button
-            type="button"
-            onClick={toggleTheme}
-            className="grid size-11 cursor-pointer place-items-center rounded-lg hover:bg-fg/10"
-          >
-            <span className="sr-only dark:hidden">Switch to dark mode</span>
-            <span className="sr-only hidden dark:inline">Switch to light mode</span>
-            <svg
-              width="22"
-              height="22"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              aria-hidden="true"
-            >
-              <circle cx="12" cy="12" r="8" />
-              <path
-                d="M12 4a8 8 0 0 0 0 16z"
-                fill="currentColor"
-                className="dark:hidden"
-              />
-              <path
-                d="M12 4a8 8 0 0 1 0 16z"
-                fill="currentColor"
-                className="hidden dark:block"
-              />
-            </svg>
-          </button>
+          <ThemeToggle className="hover:bg-fg/10" />
           <a
             href="/signup"
             className={`flex items-center rounded-lg bg-btn-bg px-4 text-sm font-semibold text-btn-fg transition-[height] duration-150 motion-reduce:transition-none ${

@@ -13,7 +13,7 @@ export async function proxy(request: NextRequest) {
       headers: { cookie, accept: "application/json", referer: request.nextUrl.origin },
       signal: AbortSignal.timeout(3000),
     });
-    if (res.ok) return NextResponse.redirect(new URL("/me", request.url));
+    if (res.ok) return NextResponse.redirect(new URL("/home", request.url));
   } catch (error) {
     // Fail open: the form still renders, and submitting it reports its own error.
     console.error("Auth check failed, could not reach the API:", error);

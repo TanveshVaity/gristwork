@@ -102,7 +102,7 @@ class AuthController extends Controller
         Auth::guard('web')->login($user);
         $request->session()->regenerate();
 
-        return $this->toFrontend('/me');
+        return $this->toFrontend('/home');
     }
 
     private function toFrontend(string $path): RedirectResponse
