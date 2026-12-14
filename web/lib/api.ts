@@ -11,6 +11,8 @@ export async function send(method: "POST" | "PATCH" | "DELETE", path: string, bo
       },
       body: JSON.stringify(body),
     });
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+    if (res.status === 401) window.location.assign("/login");
     return { status: res.status, data: res.status === 204 ? null : await res.json().catch(() => null) };
   } catch {
     return { status: 0, data: null };
