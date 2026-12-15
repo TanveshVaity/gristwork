@@ -16,7 +16,7 @@ use Symfony\Component\HttpFoundation\IpUtils;
 
 class PageMetadataService
 {
-    private const MAX_BYTES = 512 * 1024;
+    private const MAX_BYTES = 2 * 1024 * 1024;
 
     private const MAX_REDIRECTS = 5;
 
@@ -25,7 +25,7 @@ class PageMetadataService
     /** Ranges that FILTER_FLAG_GLOBAL_RANGE lets through: multicast and NAT64. */
     private const ALSO_BLOCKED = ['224.0.0.0/4', 'ff00::/8', '64:ff9b::/96', '64:ff9b:1::/48'];
 
-    /** @return array{title: string, source_name: string, thumbnail_url: ?string} */
+    /** @return array{title: string, source_name: string, description: ?string, thumbnail_url: ?string} */
     public function for(string $url): array
     {
         $host = Str::chopStart((new Uri($url))->getHost(), 'www.');
@@ -34,6 +34,7 @@ class PageMetadataService
         return [
             'title' => Str::substr($found['title'] ?? $host, 0, 255),
             'source_name' => Str::substr($found['source_name'] ?? $host, 0, 255),
+            'description' => $found['description'] ?? null,
             'thumbnail_url' => $found['thumbnail_url'] ?? null,
         ];
     }
@@ -73,7 +74,7 @@ class PageMetadataService
                 continue;
             }
 
-            if (! $response->successful() || ! str_contains(strtolower($response->header('Content-Type')), 'html')) {
+            if (! $response->successful() || ! str_starts_with(strtolower($response->header('Content-Type')), 'text/html')) {
                 return [];
             }
 
@@ -127,14 +128,17 @@ class PageMetadataService
         $xpath = new DOMXPath($dom);
 
         $read = fn (string $query) => Str::squish($xpath->evaluate("string({$query})")) ?: null;
-        $meta = fn (string $property) => $read("//meta[@property='{$property}']/@content");
+        $meta = fn (string $key) => $read("//head//meta[@property='{$key}' or @name='{$key}']/@content");
 
         $found = [
-            'title' => $meta('og:title') ?? $read('//title'),
+            'title' => $meta('og:title') ?? $read('//head//title'),
             'source_name' => $meta('og:site_name'),
+            'description' => Str::limit(Str::squish(strip_tags(
+                $meta('og:description') ?? $meta('twitter:description') ?? $meta('description') ?? ''
+            )), 300, '…', preserveWords: true),
         ];
 
-        if ($image = $meta('og:image')) {
+        if ($image = $meta('og:image') ?? $meta('twitter:image')) {
             $image = UriResolver::resolve($base, new Uri($image));
 
             if (in_array($image->getScheme(), ['http', 'https'], true)) {

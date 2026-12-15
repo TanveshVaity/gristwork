@@ -10,5 +10,13 @@ export type Item = {
   planned_for: string | null;
 };
 
+export type ItemDetail = Item & {
+  description: string | null;
+  note: string | null;
+  created_at: string;
+  started_at: string | null;
+  slots_free: number;
+};
+
 export const formatDay = (day: string) =>
   new Intl.DateTimeFormat("en-IN", { weekday: "short", day: "numeric", month: "short" }).format(new Date(`${day}T00:00`));

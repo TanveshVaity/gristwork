@@ -13,6 +13,15 @@ class ResourceController extends Controller
 {
     public function __construct(private ResourceService $resources) {}
 
+    public function update(Request $request, int $resource): Response
+    {
+        $data = $request->validate(['note' => ['present', 'nullable', 'string', 'max:5000']]);
+
+        $this->resources->updateNote($request->user()->id, $resource, $data['note']);
+
+        return response()->noContent();
+    }
+
     public function destroy(Request $request, int $resource): Response
     {
         $this->resources->delete($request->user()->id, $resource);

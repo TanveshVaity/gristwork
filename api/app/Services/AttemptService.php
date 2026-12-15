@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Repositories\AttemptRepository;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 class AttemptService
@@ -22,7 +23,13 @@ class AttemptService
 
     public function item(int $userId, int $resourceId): object
     {
-        return $this->attempts->findItem($userId, $resourceId) ?? abort(404);
+        $item = $this->attempts->findItem($userId, $resourceId) ?? abort(404);
+
+        $item->created_at = Carbon::parse($item->created_at)->toIso8601String();
+        $item->started_at = $item->started_at ? Carbon::parse($item->started_at)->toIso8601String() : null;
+        $item->slots_free = max(0, self::SLOTS - $this->attempts->countActive($userId));
+
+        return $item;
     }
 
     /** @param array<string, mixed> $changes */

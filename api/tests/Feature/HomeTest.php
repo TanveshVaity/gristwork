@@ -103,13 +103,37 @@ test('a started item cannot be removed', function () {
     $this->assertDatabaseCount('resources', 1);
 });
 
+test('notes can be saved and cleared', function () {
+    $id = item(kind: 'keep');
+
+    $this->patchJson("/api/resources/{$id}", ['note' => 'Worth a reread'])->assertNoContent();
+    $this->getJson("/api/resources/{$id}")->assertJson(['note' => 'Worth a reread']);
+
+    $this->patchJson("/api/resources/{$id}", ['note' => null])->assertNoContent();
+    $this->assertDatabaseHas('resources', ['id' => $id, 'note' => null]);
+});
+
+test('a note that is too long is rejected', function () {
+    $this->patchJson('/api/resources/'.item(), ['note' => str_repeat('a', 5001)])
+        ->assertJsonValidationErrorFor('note');
+});
+
+test('an item reports when it was saved and how many slots are free', function () {
+    item('active');
+    $id = item('up_next', ['planned_for' => null]);
+    DB::table('resources')->where('id', $id)->update(['created_at' => '2026-12-08 10:00:00+00']);
+
+    $this->getJson("/api/resources/{$id}")->assertOk()
+        ->assertJson(['created_at' => '2026-12-08T10:00:00+00:00', 'started_at' => null, 'slots_free' => 2]);
+});
+
 test('another user cannot see or change an item', function (string $method, string $path) {
     $id = item(owner: User::factory()->create());
 
-    $this->json($method, "/api/resources/{$id}{$path}", ['next_step' => 'x'])->assertNotFound();
+    $this->json($method, "/api/resources/{$id}{$path}", ['next_step' => 'x', 'note' => 'x'])->assertNotFound();
 
     $this->assertDatabaseHas('attempts', ['resource_id' => $id, 'status' => 'up_next', 'next_step' => null]);
-})->with([['GET', ''], ['DELETE', ''], ['PATCH', '/attempt'], ['POST', '/start']]);
+})->with([['GET', ''], ['PATCH', ''], ['DELETE', ''], ['PATCH', '/attempt'], ['POST', '/start']]);
 
 test('signed-out visitors get nothing', function () {
     auth()->logout();

@@ -42,7 +42,7 @@ class AttemptRepository
             ->leftJoin('attempts', 'attempts.resource_id', '=', 'resources.id')
             ->where(['resources.user_id' => $userId, 'resources.id' => $resourceId])
             ->orderByDesc('attempts.attempt_no')
-            ->first(self::ITEM);
+            ->first([...self::ITEM, 'resources.description', 'resources.note', 'resources.created_at', 'attempts.started_at']);
     }
 
     public function lockUser(int $userId): void

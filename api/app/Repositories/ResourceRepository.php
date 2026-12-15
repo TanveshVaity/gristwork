@@ -21,6 +21,11 @@ class ResourceRepository
         return DB::table('resources')->where(['id' => $id, 'user_id' => $userId])->exists();
     }
 
+    public function updateNote(int $id, ?string $note): void
+    {
+        DB::table('resources')->where('id', $id)->update(['note' => $note, 'updated_at' => now()]);
+    }
+
     public function delete(int $id): void
     {
         DB::table('resources')->where('id', $id)->delete();

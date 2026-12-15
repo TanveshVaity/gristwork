@@ -17,6 +17,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::prefix('resources/{resource}')->where(['resource' => '[0-9]{1,18}'])->group(function () {
         Route::get('/', [AttemptController::class, 'show']);
+        Route::patch('/', [ResourceController::class, 'update']);
         Route::delete('/', [ResourceController::class, 'destroy']);
         Route::patch('/attempt', [AttemptController::class, 'update']);
         Route::post('/start', [AttemptController::class, 'start']);

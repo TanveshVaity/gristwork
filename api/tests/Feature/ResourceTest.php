@@ -125,11 +125,35 @@ test('only the start of a large page is read', function () {
     Http::swap(new Factory);
     Http::preventStrayRequests();
     Http::fake(['*' => Http::response(
-        str_repeat(' ', 600 * 1024).'<title>Too far down</title>', 200, ['Content-Type' => 'text/html'],
+        str_repeat(' ', 2 * 1024 * 1024).'<title>Too far down</title>', 200, ['Content-Type' => 'text/html'],
     )]);
 
     save('https://8.8.8.8')->assertCreated()->assertJson(['title' => '8.8.8.8']);
 });
+
+test('tags far down a heavy page are still read', function () {
+    Http::swap(new Factory);
+    Http::preventStrayRequests();
+    Http::fake(['*' => Http::response(
+        str_repeat(' ', 900 * 1024).'<meta property="og:title" content="A video">', 200, ['Content-Type' => 'text/html'],
+    )]);
+
+    save('https://8.8.8.8')->assertCreated()->assertJson(['title' => 'A video']);
+});
+
+test('the description is cleaned and stored', function (string $head, ?string $description) {
+    Http::swap(new Factory);
+    Http::preventStrayRequests();
+    Http::fake(['*' => Http::response("<head>{$head}</head>", 200, ['Content-Type' => 'text/html'])]);
+
+    save('https://8.8.8.8')->assertCreated()->assertJson(['description' => $description]);
+})->with([
+    'open graph wins' => ['<meta name="description" content="C"><meta name="twitter:description" content="B"><meta property="og:description" content="A">', 'A'],
+    'then twitter' => ['<meta name="description" content="C"><meta name="twitter:description" content="B">', 'B'],
+    'then the plain tag, cleaned' => ['<meta name="description" content="  One &lt;b&gt;two&lt;/b&gt;   three ">', 'One two three'],
+    'long text is cut' => ['<meta name="description" content="'.str_repeat('word ', 100).'">', rtrim(str_repeat('word ', 59)).'…'],
+    'none' => ['<title>T</title>', null],
+]);
 
 test('private addresses are never requested', function (string $url) {
     save($url)->assertCreated();

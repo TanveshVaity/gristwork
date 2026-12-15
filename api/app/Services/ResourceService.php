@@ -25,6 +25,13 @@ class ResourceService
         $this->resources->delete($resourceId);
     }
 
+    public function updateNote(int $userId, int $resourceId, ?string $note): void
+    {
+        abort_unless($this->resources->owns($userId, $resourceId), 404);
+
+        $this->resources->updateNote($resourceId, $note);
+    }
+
     /** @return array{resource: object, created: bool} */
     public function save(int $userId, string $url, string $kind): array
     {
