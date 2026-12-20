@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Helpers\UrlHelper;
 use DOMDocument;
 use DOMXPath;
 use GuzzleHttp\Psr7\FnStream;
@@ -28,7 +29,7 @@ class PageMetadataService
     /** @return array{title: string, source_name: string, description: ?string, thumbnail_url: ?string} */
     public function for(string $url): array
     {
-        $host = Str::chopStart((new Uri($url))->getHost(), 'www.');
+        $host = UrlHelper::host($url) ?? '';
         $found = rescue(fn () => self::read(new Uri($url)), [], report: false);
 
         return [

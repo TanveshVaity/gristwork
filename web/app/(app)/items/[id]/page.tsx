@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { io } from "next/cache";
+import FinishDialog from "@/components/app/FinishDialog";
 import ItemActions, { AutoSaveField, RemoveItem } from "@/components/app/ItemActions";
 import { getItem } from "@/lib/dal";
 import { formatDay, type ItemDetail } from "@/lib/items";
@@ -10,7 +11,6 @@ import { card } from "@/lib/styles";
 export const metadata: Metadata = { title: "Item · Gristwork" };
 
 const elsewhere = {
-  active: "This one is active. Its active view is coming next.",
   finished: "You finished this one.",
   let_go: "You let this one go.",
 };
@@ -83,7 +83,8 @@ async function ItemView({ params }: Pick<PageProps<"/items/[id]">, "params">) {
       <p className="mt-1 text-sm text-muted">{host}</p>
 
       {upNext && <ItemActions item={item} today={today} />}
-      {item.status && item.status !== "up_next" && <p className="mt-8 text-sm text-muted">{elsewhere[item.status]}</p>}
+      {item.status === "active" && <FinishDialog item={item} />}
+      {(item.status === "finished" || item.status === "let_go") && <p className="mt-8 text-sm text-muted">{elsewhere[item.status]}</p>}
 
       <div className="mt-8 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_16.25rem]">
         <div className="space-y-4">

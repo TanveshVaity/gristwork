@@ -42,7 +42,24 @@ class AttemptRepository
             ->leftJoin('attempts', 'attempts.resource_id', '=', 'resources.id')
             ->where(['resources.user_id' => $userId, 'resources.id' => $resourceId])
             ->orderByDesc('attempts.attempt_no')
-            ->first([...self::ITEM, 'resources.description', 'resources.note', 'resources.created_at', 'attempts.started_at']);
+            ->first([...self::ITEM, 'resources.description', 'resources.note', 'resources.created_at', 'attempts.started_at', 'attempts.closed_at as finished_at']);
+    }
+
+    public function lockActive(int $userId, int $resourceId): ?int
+    {
+        return DB::table('attempts')
+            ->where(['user_id' => $userId, 'resource_id' => $resourceId, 'status' => 'active'])
+            ->lockForUpdate()
+            ->value('id');
+    }
+
+    public function finish(int $attemptId): void
+    {
+        DB::table('attempts')->where('id', $attemptId)->update([
+            'status' => 'finished',
+            'closed_at' => now(),
+            'updated_at' => now(),
+        ]);
     }
 
     public function lockUser(int $userId): void

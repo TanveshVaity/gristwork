@@ -26,6 +26,15 @@ class UrlHelper
         }
     }
 
+    public static function host(string $url): ?string
+    {
+        try {
+            return Str::chopStart(Str::lower((new Uri($url))->getHost()), 'www.') ?: null;
+        } catch (MalformedUriException) {
+            return null;
+        }
+    }
+
     public static function normalize(string $url): ?string
     {
         try {

@@ -11,11 +11,22 @@ export type Item = {
 };
 
 export type ItemDetail = Item & {
+  finished_at: string | null;
   description: string | null;
   note: string | null;
   created_at: string;
   started_at: string | null;
   slots_free: number;
+};
+
+export type Takeaway = {
+  id: number;
+  resource_id: number | null;
+  body: string;
+  source_title: string;
+  source_url: string;
+  source_host: string | null;
+  finished_at: string;
 };
 
 export const formatDay = (day: string) =>

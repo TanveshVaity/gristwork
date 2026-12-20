@@ -6,19 +6,29 @@ import { errorMessage, send } from "@/lib/api";
 import type { Item } from "@/lib/items";
 
 const SaveToast = createContext<(item: Item) => void>(() => {});
+const Notice = createContext<(text: string) => void>(() => {});
 
 export const useSaved = () => use(SaveToast);
+
+export const useNotice = () => use(Notice);
 
 export default function SaveToastProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
   const [item, setItem] = useState<Item | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
   useEffect(() => {
     if (!item) return;
     const timer = setTimeout(() => setItem(null), 10_000);
     return () => clearTimeout(timer);
   }, [item]);
+
+  useEffect(() => {
+    if (!notice) return;
+    const timer = setTimeout(() => setNotice(null), 6000);
+    return () => clearTimeout(timer);
+  }, [notice]);
 
   useLayoutEffect(() => () => setItem(null), []);
 
@@ -37,8 +47,11 @@ export default function SaveToastProvider({ children }: { children: ReactNode })
 
   return (
     <SaveToast value={saved}>
-      {children}
-      <div role="status" className="fixed inset-x-4 bottom-4 z-50 sm:left-auto sm:w-96">
+      <Notice value={setNotice}>{children}</Notice>
+      <div role="status" className="fixed inset-x-4 bottom-4 z-50 space-y-2 sm:left-auto sm:w-96">
+        {notice && (
+          <div className="rounded-xl border border-white/10 bg-side p-4 text-sm font-semibold text-[#f5f4f1] shadow-lg">{notice}</div>
+        )}
         {item && (
           <div className="rounded-xl border border-white/10 bg-side p-4 text-sm text-[#f5f4f1] shadow-lg">
             <p className="font-semibold">{item.kind === "keep" ? "Saved to your Library" : "Saved to Up next"}</p>

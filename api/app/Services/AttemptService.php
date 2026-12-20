@@ -27,6 +27,7 @@ class AttemptService
 
         $item->created_at = Carbon::parse($item->created_at)->toIso8601String();
         $item->started_at = $item->started_at ? Carbon::parse($item->started_at)->toIso8601String() : null;
+        $item->finished_at = $item->finished_at ? Carbon::parse($item->finished_at)->toIso8601String() : null;
         $item->slots_free = max(0, self::SLOTS - $this->attempts->countActive($userId));
 
         return $item;
